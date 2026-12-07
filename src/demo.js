@@ -1,8 +1,9 @@
 import {
   auditBatch, batchDigest, decodeBatch, encodeBatch, inventoryDigest, issueInventory,
-  keygen, openBatchItem, sealBatch,
+  keygen, openBatchItem, sealBatch, version as sdkVersion,
 } from '@qubi-protocol/sdk';
 
+export { sdkVersion };
 export const demoScenario = 'seal-audit-recover';
 
 function stage(label, detail) {
@@ -77,6 +78,7 @@ export function runSdkDemo() {
     checks,
     durationMs: Number((performance.now() - started).toFixed(3)),
     evidence: {
+      sdkVersion,
       suite: 'ML-KEM-768 + ML-DSA-65 + HKDF-SHA384 + AES-256-KW + AES-256-GCM',
       deliveryBytes: wire.length,
       itemCount: audit.itemCount,

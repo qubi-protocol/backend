@@ -21,7 +21,7 @@
     <h1>qubi backend</h1>
     <p>A research-alpha API for a live synthetic SDK demonstration and public checks against two archived V14 receipts.</p>
     <h2><code>GET /api/status</code></h2>
-    <p>Returns the pinned profile and which checks the API can run. <code>GET /api/health</code> returns process health.</p>
+    <p>Returns the pinned profile, the SDK version imported from <a href="https://www.npmjs.com/package/@qubi-protocol/sdk/v/0.1.2">npm</a>, and which checks the API can run. <code>GET /api/health</code> returns process health.</p>
     <h2><code>POST /api/demo</code></h2>
     <pre><code>{"scenario":"seal-audit-recover"}</code></pre>
     <p>The SDK generates ephemeral keys, seals two synthetic files, audits the batch with local witnesses, and recovers the three approved copies. The audit then rejects a tampered file body.</p>

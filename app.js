@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { runSdkDemo, demoScenario } from './src/demo.js';
+import { runSdkDemo, demoScenario, sdkVersion } from './src/demo.js';
 import { assertEvidenceReady, profile, verifyPinnedEvidence } from './src/evidence.js';
 import manifest from './package.json' with { type: 'json' };
 
@@ -58,7 +58,7 @@ app.get('/api/health', (_request, response) => {
 app.get('/api/status', (_request, response, next) => {
   try {
     assertEvidenceReady();
-    response.json({ service, version: manifest.version, profile, capabilities, status: 'ready' });
+    response.json({ service, version: manifest.version, sdkVersion, profile, capabilities, status: 'ready' });
   } catch {
     next(new Error('Pinned evidence readiness check failed'));
   }

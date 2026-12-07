@@ -42,7 +42,7 @@ flowchart LR
 
 ## SDK dependency
 
-`vendor/qubi-protocol-sdk-0.1.0.tgz` is the package produced by `npm pack` from [qubi-protocol/protocol](https://github.com/qubi-protocol/protocol). The lockfile pins the exact tarball. The file dependency lets this repo install independently of the sibling source checkout and npm publication.
+The backend installs `@qubi-protocol/sdk@0.1.2` from the public npm registry. The lockfile pins the registry tarball and its SHA-512 integrity. Both `GET /api/status` and the live demo's evidence report the version exported by the installed SDK. [Package on npm](https://www.npmjs.com/package/@qubi-protocol/sdk/v/0.1.2) · [Protocol source](https://github.com/qubi-protocol/protocol)
 
 ## Deploy with Vercel CLI
 

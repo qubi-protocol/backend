@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import { version as installedSdkVersion } from '@qubi-protocol/sdk';
 import app from '../app.js';
+import manifest from '../package.json' with { type: 'json' };
+import lockfile from '../package-lock.json' with { type: 'json' };
 
+const expectedSdkVersion = '0.1.2';
 let origin;
 let server;
 
@@ -23,6 +27,15 @@ function post(route, body, options = {}) {
   });
 }
 
+test('pins and imports the SDK release from the public npm registry', () => {
+  const sdk = lockfile.packages['node_modules/@qubi-protocol/sdk'];
+  assert.equal(manifest.dependencies['@qubi-protocol/sdk'], expectedSdkVersion);
+  assert.equal(sdk.version, expectedSdkVersion);
+  assert.equal(sdk.resolved, `https://registry.npmjs.org/@qubi-protocol/sdk/-/sdk-${expectedSdkVersion}.tgz`);
+  assert.match(sdk.integrity, /^sha512-[A-Za-z0-9+/]+={0,2}$/);
+  assert.equal(installedSdkVersion, expectedSdkVersion);
+});
+
 test('reports the exact evidence profile and serves documentation', async () => {
   const health = await (await fetch(origin + '/api/health')).json();
   assert.equal(health.status, 'ok');
@@ -32,6 +45,7 @@ test('reports the exact evidence profile and serves documentation', async () => 
   assert.equal(result.headers.get('access-control-allow-credentials'), null);
   const status = await result.json();
   assert.equal(status.status, 'ready');
+  assert.equal(status.sdkVersion, expectedSdkVersion);
   assert.equal(status.profile.id, 'v14');
   assert.equal(status.capabilities.sdkDemo, 'live');
   assert.equal(status.capabilities.starkVerification, 'archived-native-replay');
@@ -46,6 +60,7 @@ test('runs the real SDK and detects a tampered payload despite a valid updated b
   assert.equal(result.status, 200);
   const demo = await result.json();
   assert.equal(demo.status, 'complete');
+  assert.equal(demo.evidence.sdkVersion, expectedSdkVersion);
   assert.ok(demo.checks.every((check) => check.status === 'pass' && check.mode === 'live'));
   assert.equal(demo.evidence.itemCount, 2);
   assert.equal(demo.evidence.verifiedOpens, 3);

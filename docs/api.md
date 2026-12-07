@@ -5,7 +5,7 @@ All API responses are JSON. The public demo routes accept no user file or key in
 | Route | Purpose |
 | --- | --- |
 | `GET /api/health` | Reports process liveness and version. |
-| `GET /api/status` | Checks the primary signed fixture and both pinned receipt artifacts. Returns the service, version, profile, and capabilities. |
+| `GET /api/status` | Checks the primary signed fixture and both pinned receipt artifacts. Returns the service, backend version, imported `sdkVersion`, profile, and capabilities. |
 | `POST /api/demo` | Generates a fresh synthetic SDK batch, checks its audit and recovery, and exercises tamper rejection. |
 | `POST /api/verify` | Checks an archived public delivery and receipt pairing. |
 
@@ -17,7 +17,7 @@ Send:
 {"scenario":"seal-audit-recover"}
 ```
 
-A successful run returns `status: "complete"`, an array of ordered `checks`, elapsed `durationMs`, and evidence containing the suite, encoded batch length, item count, recipient-open count, exact-recovery result, and tamper-rejection result. The check rows describe operations performed during that request. `evidence.auditMode` is `local-private-witness`.
+A successful run returns `status: "complete"`, an array of ordered `checks`, elapsed `durationMs`, and evidence containing the imported `sdkVersion`, suite, encoded batch length, item count, recipient-open count, exact-recovery result, and tamper-rejection result. The check rows describe operations performed during that request. `evidence.auditMode` is `local-private-witness`.
 
 ## Public evidence
 
