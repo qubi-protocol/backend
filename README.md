@@ -1,6 +1,6 @@
 # qubi backend
 
-Next.js App Router API for the qubi research alpha. The live route exercises the packaged SDK on synthetic files. The public evidence route checks two pinned V14 receipts against their archived public records. [Frontend](https://github.com/qubi-protocol/frontend) · [Protocol and SDK](https://github.com/qubi-protocol/protocol)
+Next.js App Router API for the qubi research alpha. The live route exercises the packaged SDK on synthetic files. The public evidence route checks two pinned V14 receipts against their archived public records. [Frontend](https://github.com/qubi-protocol/frontend) · [Protocol](https://github.com/qubi-protocol/protocol) · [SDK](https://github.com/qubi-protocol/sdk)
 
 ## Run locally
 
@@ -42,7 +42,7 @@ flowchart LR
 
 ## SDK dependency
 
-The backend installs `@qubi-protocol/sdk@0.1.2` from the public npm registry. The lockfile pins the registry tarball and its SHA-512 integrity. Both `GET /api/status` and the live demo's evidence report the version exported by the installed SDK. [Package on npm](https://www.npmjs.com/package/@qubi-protocol/sdk/v/0.1.2) · [Protocol source](https://github.com/qubi-protocol/protocol)
+The backend installs `@qubi-protocol/sdk@0.1.2` from the public npm registry. The lockfile pins the registry tarball and its SHA-512 integrity. Both `GET /api/status` and the live demo's evidence report the version exported by the installed SDK. [Package on npm](https://www.npmjs.com/package/@qubi-protocol/sdk/v/0.1.2) · [SDK source](https://github.com/qubi-protocol/sdk)
 
 ## Deploy with Vercel CLI
 
