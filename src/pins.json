@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "id": "v14",
+    "label": "V14 paired private-delivery evidence",
+    "guestImageId": "92dda4eb733a5a76f12ba0b73d9283181991eb5343fb4998097b9c9b15d1df29",
+    "verifierParameters": "845fdbd075885618df947dbd97d955440b1eb3b06cdd7146f1b87deed50a2023",
+    "proofSystem": "RISC Zero 3.1.0 composite STARK"
+  },
+  "publicFixtureSha256": "d7399d6b2cb64135b1b2e174416179ba27d3e94fd1e3f49a4a3a3e03b1d5ae96",
+  "canonicalPlanSha256": "35601438ef08250dadf059d2257458d7096d0a9fa9ad2aef84c0483ef23cd183",
+  "receipts": {
+    "generic": {
+      "sha256": "7ff6105823a87ec5ebb5a20b956ef2205fc3dd87fe5c87c792c2ce899a81772f",
+      "bytes": 3051165,
+      "journalBytes": 6539,
+      "journalSha256": "aba07c4bf1db736cdc19cec606b973bc2d047cdc6424d1f5d699df0adaf760be",
+      "nativeReplayed": {
+        "primary": true,
+        "alternate": false
+      }
+    },
+    "grouped": {
+      "sha256": "ce316b9aef926cf01782e9312397b8a7b6c943af0938dde749ffda9304c2556e",
+      "bytes": 3051165,
+      "journalBytes": 6539,
+      "journalSha256": "aba07c4bf1db736cdc19cec606b973bc2d047cdc6424d1f5d699df0adaf760be",
+      "nativeReplayed": {
+        "primary": true,
+        "alternate": false
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>qubi backend API</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; background: #0c1322; color: #e9f1fc; }
+    body { margin: 0; }
+    main { max-width: 46rem; margin: 0 auto; padding: 4rem 1.25rem; }
+    h1 { font-size: clamp(2.5rem, 7vw, 4rem); line-height: 1; margin: 0 0 1.5rem; }
+    h2 { font-size: 1.3rem; margin: 2rem 0 .5rem; }
+    pre { background: #141e31; padding: 1rem; border-radius: .45rem; overflow: auto; }
+    a { color: #65e1eb; }
+    p { max-width: 65ch; }
+    nav { border-top: 1px solid #304056; margin-top: 2.5rem; padding-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>qubi backend</h1>
+    <p>A research-alpha API for a live synthetic SDK demonstration and public checks against two archived V14 receipts.</p>
+    <h2><code>GET /api/status</code></h2>
+    <p>Returns the pinned profile and which checks the API can run. <code>GET /api/health</code> returns process health.</p>
+    <h2><code>POST /api/demo</code></h2>
+    <pre><code>{"scenario":"seal-audit-recover"}</code></pre>
+    <p>The SDK generates ephemeral keys, seals two synthetic files, audits the batch with local witnesses, and recovers the three approved copies. The audit then rejects a tampered file body.</p>
+    <h2><code>POST /api/verify</code></h2>
+    <pre><code>{"delivery":"primary","receipt":"generic"}</code></pre>
+    <p>Select <code>primary</code> or <code>alternate</code> and <code>generic</code> or <code>grouped</code>. The API checks public signatures, public-key preprocessing, the archived receipt hash, and exact journal bytes. It reports the earlier native STARK replay separately.</p>
+    <p>Both POST routes accept JSON fixture identifiers with a 1,024-byte limit. They require no credentials or private inputs.</p>
+    <nav aria-label="Project repositories">
+      <a href="https://github.com/qubi-protocol/frontend">Frontend</a>
+      <a href="https://github.com/qubi-protocol/backend">Backend</a>
+      <a href="https://github.com/qubi-protocol/protocol">Protocol and SDK</a>
+    </nav>
+  </main>
+</body>
+</html>
