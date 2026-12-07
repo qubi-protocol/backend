@@ -1,9 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "express",
-  "functions": {
-    "app.js": {
-      "includeFiles": "evidence/**"
-    }
-  }
+  "framework": "nextjs"
 }

@@ -6,11 +6,11 @@ import {
 export { sdkVersion };
 export const demoScenario = 'seal-audit-recover';
 
-function stage(label, detail) {
-  return { label, status: 'pass', mode: 'live', detail };
+function stage(label: string, detail: string) {
+  return { label, status: 'pass' as const, mode: 'live' as const, detail };
 }
 
-function requireDemo(condition, detail) {
+function requireDemo(condition: unknown, detail: string): asserts condition {
   if (!condition) throw new Error(detail);
 }
 
@@ -58,6 +58,7 @@ export function runSdkDemo() {
   checks.push(stage('Recover approved bytes', `All ${verifiedOpens} recipient opens recovered exact byte-for-byte matches.`));
 
   const first = batch.items[0];
+  requireDemo(first, 'Expected a sealed file');
   const changedBody = Buffer.from(first.envelope.body);
   changedBody[changedBody.length - 1] ^= 1;
   const changed = { ...batch, items: [{ ...first, envelope: { ...first.envelope, body: changedBody } }, ...batch.items.slice(1)] };
@@ -66,7 +67,7 @@ export function runSdkDemo() {
     // Supply the changed batch's own digest to exercise the inner authentication check.
     auditBatch({ batch: changed, inventory, trust, expectedDigest: batchDigest(changed), recipientPrivateKeys });
   } catch (error) {
-    rejected = error.message === 'Payload authentication failed';
+    rejected = error instanceof Error && error.message === 'Payload authentication failed';
     if (!rejected) throw error;
   }
   requireDemo(rejected, 'Changed authentication tag was accepted');

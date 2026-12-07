@@ -1,69 +1,89 @@
 import { createHash, createPublicKey, verify as verifySignature } from 'node:crypto';
+import type { KeyObject } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import pins from './pins.json' with { type: 'json' };
 
-const fixturePath = new URL('../evidence/public.json', import.meta.url);
-const receiptPaths = {
-  generic: new URL('../evidence/generic-receipt.json', import.meta.url),
-  grouped: new URL('../evidence/grouped-receipt.json', import.meta.url),
-};
 const WIDTHS = {
   recipient: 1184, plan: 32, seed_matrix: 160, seed_commitment: 128, file_matrix: 98,
   file_commitment: 97, artifact: 32, prepared: 3488, capsule: 1088, wrap: 40, body: 61,
 };
-const SCALARS = ['epoch', 'slot', 'limit'];
+const SCALARS = ['epoch', 'slot', 'limit'] as const;
+const byteFields = Object.keys(WIDTHS) as Array<keyof typeof WIDTHS>;
+const receiptNames = ['generic', 'grouped'] as const;
+
+export type Delivery = 'primary' | 'alternate';
+export type Receipt = (typeof receiptNames)[number];
+
+type ScalarFields = Record<(typeof SCALARS)[number], number>;
+type PublicFields = Record<keyof typeof WIDTHS, Buffer> & ScalarFields;
+type Fixture = {
+  profile: { image_id: string; parameters: string };
+  trust: { owner: string; recipientIdentity: string; recipientKem: string; seedMatrix: string; fileMatrix: string };
+  recipientSignature: string;
+} & Record<Delivery, {
+  record: Record<keyof typeof WIDTHS, number[]> & ScalarFields;
+  ownerSignature: string;
+}>;
+
+interface Archive {
+  fixture: Fixture;
+  owner: KeyObject;
+  identity: KeyObject;
+  recipient: KeyObject;
+}
 const RECORD_FIELDS = [...Object.keys(WIDTHS), ...SCALARS].sort().join(',');
 const NATIVE_REFERENCE = 'https://github.com/qubi-protocol/backend/blob/main/docs/evidence.md';
 export const profile = Object.freeze(pins.profile);
 
-function requireEvidence(condition, detail) {
+function requireEvidence(condition: unknown, detail: string): asserts condition {
   if (!condition) throw new Error(detail);
 }
 
-function sha256(value) {
+function sha256(value: Buffer) {
   return createHash('sha256').update(value).digest('hex');
 }
 
-function u32(value) {
+function u32(value: number) {
   const bytes = Buffer.allocUnsafe(4);
   bytes.writeUInt32BE(value);
   return bytes;
 }
 
-function frame(tag, fields) {
+function frame(tag: string, fields: Buffer[]) {
   return Buffer.concat([
     Buffer.from(`qubi/v13/${tag}\0`),
     ...fields.flatMap((value) => [u32(value.length), value]),
   ]);
 }
 
-function enrollment(record) {
+function enrollment(record: PublicFields) {
   return frame('enrollment', [
     record.recipient, record.plan, u32(record.epoch), u32(record.limit),
     record.seed_matrix, record.seed_commitment,
   ]);
 }
 
-function approval(record) {
+function approval(record: PublicFields) {
   return frame('approval', [
     enrollment(record), u32(record.slot), record.artifact, record.file_matrix, record.file_commitment,
   ]);
 }
 
-function journal(record) {
+function journal(record: PublicFields) {
   return frame('receipt', [approval(record), record.capsule, record.wrap, record.body, record.prepared]);
 }
 
-function safeBase64(value, length) {
+function safeBase64(value: unknown, length: number) {
   requireEvidence(typeof value === 'string' && value.length === Math.ceil(length / 3) * 4, 'Incorrect archive base64 length');
   const bytes = Buffer.from(value, 'base64');
   requireEvidence(bytes.length === length && bytes.toString('base64') === value, 'Noncanonical archive base64');
   return bytes;
 }
 
-function encodeMatrixPolynomial(rho, row, column) {
+function encodeMatrixPolynomial(rho: Buffer, row: number, column: number) {
   // The byte sampler and packing mirror the independent V14 preprocessing replay.
-  const coefficients = [];
+  const coefficients: number[] = [];
   for (let length = 504; coefficients.length < 256; length += 168) {
     const tape = createHash('shake128', { outputLength: length })
       .update(rho)
@@ -89,9 +109,9 @@ function encodeMatrixPolynomial(rho, row, column) {
   return encoded;
 }
 
-function preprocess(key) {
+function preprocess(key: Buffer) {
   const rho = key.subarray(1152);
-  const parts = [createHash('sha3-256').update(key).digest()];
+  const parts: Buffer[] = [createHash('sha3-256').update(key).digest()];
   for (let row = 0; row < 3; row++) {
     for (let column = 0; column < 3; column++) {
       parts.push(encodeMatrixPolynomial(rho, row, column));
@@ -100,12 +120,12 @@ function preprocess(key) {
   return Buffer.concat(parts);
 }
 
-let archive;
+let archive: Archive | undefined;
 function readArchive() {
   if (archive) return archive;
-  const bytes = readFileSync(fixturePath);
+  const bytes = readFileSync(join(process.cwd(), 'evidence', 'public.json'));
   requireEvidence(sha256(bytes) === pins.publicFixtureSha256, 'Incorrect public fixture pin');
-  const fixture = JSON.parse(bytes);
+  const fixture = JSON.parse(bytes.toString('utf8')) as Fixture;
   requireEvidence(
     fixture.profile.image_id === profile.guestImageId
       && fixture.profile.parameters === profile.verifierParameters,
@@ -123,12 +143,13 @@ function readArchive() {
   return archive;
 }
 
-function authenticate(delivery) {
+function authenticate(delivery: Delivery) {
   const { fixture, owner, identity, recipient } = readArchive();
   const { record: fields, ownerSignature } = fixture[delivery];
   requireEvidence(Object.keys(fields).sort().join(',') === RECORD_FIELDS, 'Incorrect public record schema');
-  const record = {};
-  for (const [name, length] of Object.entries(WIDTHS)) {
+  const record = {} as PublicFields;
+  for (const name of byteFields) {
+    const length = WIDTHS[name];
     const values = fields[name];
     requireEvidence(Array.isArray(values) && values.length === length
       && values.every((value) => Number.isInteger(value) && value >= 0 && value <= 255), 'Incorrect public record bytes');
@@ -148,9 +169,12 @@ function authenticate(delivery) {
   return record;
 }
 
-function readPinnedReceipt(receipt) {
+function readPinnedReceipt(receipt: Receipt) {
   const pin = pins.receipts[receipt];
-  const envelope = JSON.parse(readFileSync(receiptPaths[receipt]));
+  const serialized = receipt === 'generic'
+    ? readFileSync(join(process.cwd(), 'evidence', 'generic-receipt.json'), 'utf8')
+    : readFileSync(join(process.cwd(), 'evidence', 'grouped-receipt.json'), 'utf8');
+  const envelope = JSON.parse(serialized) as { proof: unknown; image_id: unknown };
   const bytes = safeBase64(envelope.proof, pin.bytes);
 
   requireEvidence(envelope.image_id === profile.guestImageId && sha256(bytes) === pin.sha256, 'Incorrect archived receipt pin');
@@ -166,12 +190,12 @@ function readPinnedReceipt(receipt) {
 
 export function assertEvidenceReady() {
   const expected = journal(authenticate('primary'));
-  for (const receipt of Object.keys(receiptPaths)) {
+  for (const receipt of receiptNames) {
     requireEvidence(expected.equals(readPinnedReceipt(receipt).publicJournal), 'Incorrect archived primary journal');
   }
 }
 
-export function verifyPinnedEvidence(delivery, receipt) {
+export function verifyPinnedEvidence(delivery: Delivery, receipt: Receipt) {
   const expectedJournal = journal(authenticate(delivery));
   const { pin, publicJournal } = readPinnedReceipt(receipt);
   const match = expectedJournal.equals(publicJournal);

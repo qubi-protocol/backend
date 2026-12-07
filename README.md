@@ -1,10 +1,10 @@
 # qubi backend
 
-Express API for the qubi research alpha. The live route exercises the packaged SDK on synthetic files. The public evidence route checks two pinned V14 receipts against their archived public records. [Frontend](https://github.com/qubi-protocol/frontend) · [Protocol and SDK](https://github.com/qubi-protocol/protocol)
+Next.js App Router API for the qubi research alpha. The live route exercises the packaged SDK on synthetic files. The public evidence route checks two pinned V14 receipts against their archived public records. [Frontend](https://github.com/qubi-protocol/frontend) · [Protocol and SDK](https://github.com/qubi-protocol/protocol)
 
 ## Run locally
 
-Use Node.js 26.x.
+Use Node.js 26.x. Next.js 16.5 runs the project’s TypeScript 7 checker during the production build.
 
 ```sh
 npm ci
@@ -12,7 +12,7 @@ npm test
 npm start
 ```
 
-Open [the API documentation](http://127.0.0.1:3001/docs.html). The local server binds to loopback on port 3001. Set `PORT` to override it.
+Open [the API documentation](http://127.0.0.1:3001/docs.html). The local server binds to loopback on port 3001. Use `npm run dev` to run with live reload, or `npm exec -- next start --hostname 127.0.0.1 --port 4000` to start the production build on another port.
 
 ```sh
 curl http://127.0.0.1:3001/api/status
@@ -32,7 +32,7 @@ The public evidence route verifies signatures, recomputes public-key preprocessi
 
 ```mermaid
 flowchart LR
-    F["Frontend"] --> E["Express API"]
+    F["Frontend"] --> E["Next.js route handlers"]
     E --> D["Live SDK demo"]
     D --> B["Seal, audit, recover, reject tampering"]
     E --> V["Public evidence check"]
@@ -46,7 +46,7 @@ The backend installs `@qubi-protocol/sdk@0.1.2` from the public npm registry. Th
 
 ## Deploy with Vercel CLI
 
-The project uses Vercel’s Express framework preset and Node 26.x runtime. The Express app is exported from `app.js`. There are no application secrets or runtime environment variables to set. Use CLI 65.8.0 or newer for Node 26 prebuilt deployments. [Express on Vercel](https://vercel.com/docs/frameworks/backend/express) · [Vercel Node 26 runtime](https://vercel.com/changelog/node-js-26-lts-is-now-generally-available-on-vercel)
+The project uses Vercel’s Next.js framework preset and Node 26.x runtime. Next.js output file tracing includes the pinned evidence artifacts alongside the API handler. There are no application secrets or runtime environment variables to set. Use CLI 65.8.0 or newer for Node 26 prebuilt deployments. [Next.js on Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Vercel Node 26 runtime](https://vercel.com/changelog/node-js-26-lts-is-now-generally-available-on-vercel)
 
 From this repository, use `vercel link` to select the intended `qubi-backend` project, then confirm its owner and project before deploying.
 
